@@ -2,6 +2,7 @@ package com.example.demo;
 
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -23,12 +24,14 @@ public class AttendanceController {
     }
 
     @GetMapping("/add")
+    @PreAuthorize("hasRole('ADMIN')")
     public String showAddForm(Model model) {
         model.addAttribute("attendance", new Attendance());
         return "attendance-form";
     }
 
     @PostMapping("/save")
+    @PreAuthorize("hasRole('ADMIN')")
     public String saveAttendance(@Valid @ModelAttribute Attendance attendance,
                                  BindingResult result, Model model) {
         if (result.hasErrors()) {
@@ -40,6 +43,7 @@ public class AttendanceController {
     }
 
     @GetMapping("/edit/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public String showEditForm(@PathVariable("id") Long id, Model model) {
         Optional<Attendance> attendance = attendanceService.getAttendanceById(id);
         if (attendance.isPresent()) {
@@ -51,6 +55,7 @@ public class AttendanceController {
     }
 
     @GetMapping("/delete/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public String deleteAttendance(@PathVariable("id") Long id) {
         if (attendanceService.existsById(id)) {
             attendanceService.deleteAttendance(id);

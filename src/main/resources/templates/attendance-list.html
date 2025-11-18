@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,9 +8,17 @@
 </head>
 <body>
 <div class="container mt-4">
-    <h1 class="mb-4">Attendance Records</h1>
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>Attendance Records</h1>
+        <div>
+            <span sec:authentication="name" class="me-3"></span>
+            <a th:href="@{/logout}" class="btn btn-outline-secondary btn-sm">Logout</a>
+        </div>
+    </div>
 
-    <a th:href="@{/attendance/add}" class="btn btn-primary mb-3">Add New Record</a>
+    <div sec:authorize="hasRole('ADMIN')">
+        <a th:href="@{/attendance/add}" class="btn btn-primary mb-3">Add New Record</a>
+    </div>
 
     <table class="table table-striped">
         <thead>
@@ -19,7 +27,7 @@
             <th>Person Name</th>
             <th>Event</th>
             <th>Date</th>
-            <th>Actions</th>
+            <th sec:authorize="hasRole('ADMIN')">Actions</th>
         </tr>
         </thead>
         <tbody>
@@ -28,7 +36,7 @@
             <td th:text="${attendance.personName}"></td>
             <td th:text="${attendance.event}"></td>
             <td th:text="${#temporals.format(attendance.date, 'yyyy-MM-dd')}"></td>
-            <td>
+            <td sec:authorize="hasRole('ADMIN')">
                 <a th:href="@{/attendance/edit/{id}(id=${attendance.id})}" class="btn btn-sm btn-warning">Edit</a>
                 <a th:href="@{/attendance/delete/{id}(id=${attendance.id})}" class="btn btn-sm btn-danger"
                    onclick="return confirm('Are you sure?')">Delete</a>
